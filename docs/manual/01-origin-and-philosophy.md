@@ -59,7 +59,7 @@ For a company that already has **graphic designs** and **product-defined functio
 - **It is not an application framework.** It does not provide libraries or UI: it provides process, rules and checks.
 - **It does not replace people.** Product, design, QA, security and the person who closes each feature remain indispensable.
 - **It does not guarantee that the code is correct.** It guarantees that it is measured, that what is auditable is audited and that there is a record. Quality depends on the specifications and the tests written.
-- **It does not automate publishing.** It delivers verified apps; signing, uploading and publishing is a company process (see `docs/manual/08-publication-en-las-stores.md`). That automation is planned for a future version.
+- **It does not automate publishing.** It delivers verified apps; signing, uploading and publishing is a company process (see `docs/manual/08-publication-on-stores.md`). That automation is planned for a future version.
 - **It does not include backend, crash reporting, analytics or task manager integration** (Jira, Azure DevOps).
 - **It is not a multiplatform UI framework.** By design they are two native codebases.
 
