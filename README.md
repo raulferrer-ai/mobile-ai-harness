@@ -17,8 +17,8 @@ verified, lost session state, and "done" that only means "the agent said so". Th
 | --- | --- |
 | Context bloat and rule drift | Lean `AGENTS.md` contracts with line budgets; skills loaded on demand; details in references |
 | Tool lock-in, symlink pain | Plain-text pointers (`CLAUDE.md`, `GEMINI.md`), native `AGENTS.md`, thin adapters, zero symlinks |
-| Unverified changes | **Sensors** (tests/build) run by script; the board records green itself |
-| "Declared done" | **Gate** + **human-only close**: a state machine refuses unearned transitions |
+| Unverified changes | Local diagnostics for fast feedback; trusted CI is the intended authoritative verifier |
+| "Declared done" | Trusted CI checks and human review; authoritative Gate integration is still in progress |
 | Lost state between sessions | `progress/current.md` handoff notes + `feature_list.json` + `make status` |
 | Same mistake repeatedly | **Flywheel**: failure -> log -> rule/spec/sensor |
 | Silent decisions | Defaults are explicit; changes need an ADR (`docs/decisions/`) |
@@ -100,7 +100,7 @@ feature). They are **guardrails, not a security boundary**: an agent with shell 
 backstops are `make validate-harness` (also in CI), which re-checks the board invariants, and code review.
 
 ## Verification and CI
-GitHub Actions runs the harness validation and its unit tests, the Android sensor (if `android/gradlew` exists) and an
+GitHub Actions runs harness validation and unit tests, Android tests when the Gradle project exists, and an iOS build when the Xcode project exists. Missing platform projects currently cause those jobs to skip. These CI checks are not yet consumed by an authoritative Gate; skipped jobs must not be interpreted as passing. See IC-011.
 iOS build on macOS (if the Xcode project exists). To run iOS tests in CI, see the comment in `.github/workflows/ci.yml`.
 
 ## Readiness and scope (honest status)
@@ -116,3 +116,8 @@ Enterprise adoption checklist: `docs/bootstrap.md`, section 6.
 
 ## Versioning
 See [`CHANGELOG.md`](CHANGELOG.md) for what changed in v2 and how to migrate from v1 or from Leafly.
+
+
+## Verification authority (current limitation)
+
+Local `make sensor-ios`, `make sensor-android`, and `make gate` commands provide diagnostics only. They do not create authoritative sensor or Gate state. The deprecated `feature.py record-sensor` command rejects local certification attempts. The legacy `feature.py gate` command still accepts caller-supplied claims and is untrusted; do not use it as authoritative evidence. CI-to-Gate integration is pending (IC-011), and missing or skipped platform jobs must not be treated as passing.

@@ -14,8 +14,6 @@ unavailable() {
   exit 3
 }
 
-record() { python3 scripts/feature.py record-sensor "$@" || true; }
-
 jdk_major() {
   java -version 2>&1 | awk -F'"' '/version/ { split($2, a, "."); if (a[1] == "1") print a[2]; else print a[1]; exit }'
 }
@@ -41,19 +39,16 @@ case "$TARGET" in
     echo "-> iOS sensor (mode=$IOS_SENSOR_MODE, destination=$IOS_DESTINATION)"
     if [ "$IOS_SENSOR_MODE" = "build" ]; then
       if xcodebuild build -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -destination "$IOS_DESTINATION" -quiet; then
-        record ios --mode build
-        echo "iOS build green (DEGRADED: tests did not run)"
+        echo "iOS build passed locally (diagnostic only; not authoritative; tests did not run)"
       else
-        record ios --fail
+        echo "iOS build failed locally" >&2
         exit 1
       fi
     else
       if xcodebuild test -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -destination "$IOS_DESTINATION" -quiet; then
-        record ios --mode test
-        echo "iOS sensor green"
+        echo "iOS tests passed locally (diagnostic only; not authoritative)"
       else
-        record ios --fail
-        echo "iOS sensor RED" >&2
+        echo "iOS tests failed locally (diagnostic only)" >&2
         exit 1
       fi
     fi
@@ -62,11 +57,9 @@ case "$TARGET" in
     need_android
     echo "-> Android sensor ($ANDROID_TEST_TASK, JDK $(jdk_major))"
     if (cd "$ANDROID_DIR" && sh ./gradlew "$ANDROID_TEST_TASK" --quiet); then
-      record android --mode test
-      echo "Android sensor green"
+      echo "Android tests passed locally (diagnostic only; not authoritative)"
     else
-      record android --fail
-      echo "Android sensor RED" >&2
+      echo "Android tests failed locally (diagnostic only)" >&2
       exit 1
     fi
     ;;

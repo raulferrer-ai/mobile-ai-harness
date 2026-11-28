@@ -1,0 +1,41 @@
+name: Trusted CI Verification
+
+# workflow_run executes this workflow from the default branch, not from the
+# untrusted pull-request branch. The verifier checks the completed CI run
+# through the GitHub API and never checks out or executes PR code.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  checks: write
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: trusted-ci-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify trusted CI result
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted default-branch verifier
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Evaluate CI evidence and publish commit check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python3 scripts/trusted_ci.py

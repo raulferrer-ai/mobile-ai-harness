@@ -33,21 +33,22 @@ decision in `docs/decisions/`. Never silently deviate; never "fix" a default by 
 4. Follow the graph in `docs/workflow.md`; do not skip nodes.
 5. Before ending: update `progress/current.md` (real state + handoff notes) and `progress/log.md`.
 
-## 5. The Loop (build -> sensor -> fix)
+## 5. The Loop (build -> local diagnostics -> trusted CI)
 1. Implement the smallest change the spec demands, with tests.
-2. Run the platform sensor: `make sensor-ios` or `make sensor-android`.
-3. Red: fix and repeat. Never report a platform "ready" with a red or unrun sensor.
-4. Both platforms green: run the gate `make gate`.
-5. Sensors write `sensor_green` to the board themselves; you cannot set it by hand.
+2. Run local diagnostics: `make sensor-ios` or `make sensor-android`.
+3. Red: fix and repeat. Never report a platform ready with a failed or unrun diagnostic.
+4. Local green is feedback only. It does not set `sensor_green`, create Evidence, or pass a Gate.
+5. Push the exact commit and inspect the required trusted CI checks. Missing or skipped checks are not green.
+6. CI-to-Gate integration is still in progress; never claim an authoritative Gate until that integration is implemented and independently verified.
 
 ## 6. Definition of Done (dual)
-A feature is `done` only when ALL hold:
+A feature is not verified merely because local diagnostics pass or a board field says green.
 1. The spec exists and the behaviour matches it.
 2. Implemented on every platform the feature targets, each with tests.
-3. Sensors green on each platform; gate passed (`make gate`).
-4. Human dual checklist completed (`docs/dual-checklist.md`).
-5. A human ran `python3 scripts/feature.py done <id> --human-checklist-ok`.
-Agents never run step 5 and never pass `--human-checklist-ok`.
+3. Required trusted CI checks pass for the exact commit; skipped or unavailable checks do not count.
+4. Human review and the dual checklist are completed.
+5. A human makes the final merge/closure decision under repository governance.
+Agents never claim human approval or pass `--human-checklist-ok`.
 
 ## 7. Commands
 `make help` lists everything. Key ones: `make status`, `make sensor-ios`, `make sensor-android`,

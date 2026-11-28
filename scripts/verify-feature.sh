@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
-# Dual gate: the last automated lock before a feature can be closed.
+# Local diagnostic runner. It deliberately does not record sensor state or Gate results.
 # Usage: sh scripts/verify-feature.sh [feature-id]     (default: the in_progress feature)
-# Env:   SKIP_SENSORS="ios"   skip a platform explicitly (result is PARTIAL, exit 3, no gate recorded)
-# Exit:  0 passed | 1 failed | 3 partial (a sensor was unavailable or skipped)
+# Env:   SKIP_SENSORS="ios"   skip a platform explicitly (result is incomplete, exit 3)
+# Exit:  1 local check failed | 3 incomplete OR diagnostics passed without authoritative CI verification
 set -eu
 cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
@@ -39,7 +39,6 @@ step "4/5 Spec sanity"
 python3 scripts/feature.py check "$FEATURE_ID"
 
 step "5/5 Platform sensors"
-PASSED=""
 FAILED=""
 PARTIAL=""
 for p in $(python3 scripts/feature.py platforms "$FEATURE_ID"); do
@@ -49,23 +48,22 @@ for p in $(python3 scripts/feature.py platforms "$FEATURE_ID"); do
   rc=0
   sh scripts/sensor.sh "$p" || rc=$?
   case "$rc" in
-    0) PASSED="$PASSED,$p" ;;
+    0) echo "LOCAL DIAGNOSTIC PASSED: $p (not authoritative)" ;;
     3) PARTIAL="$PARTIAL $p" ;;
     *) FAILED="$FAILED $p" ;;
   esac
 done
-PASSED="${PASSED#,}"
 
 printf '\n============================================\n'
 if [ -n "$FAILED" ]; then
-  echo "GATE FAILED. Red sensor(s):$FAILED. Fix and re-run. Do NOT mark the feature done."
+  echo "LOCAL DIAGNOSTICS FAILED:$FAILED. Fix and re-run."
   exit 1
 fi
 if [ -n "$PARTIAL" ]; then
-  echo "GATE PARTIAL. Not verified:$PARTIAL. The feature cannot be closed until every platform runs its sensor."
+  echo "LOCAL DIAGNOSTICS INCOMPLETE:$PARTIAL. No authoritative result was produced."
   exit 3
 fi
-python3 scripts/feature.py gate "$FEATURE_ID" --sensors "$PASSED"
-echo "GATE PASSED for $FEATURE_ID."
-echo "Next (HUMAN): complete docs/dual-checklist.md, then run in your own terminal:"
-echo "  python3 scripts/feature.py done $FEATURE_ID --human-checklist-ok"
+echo "LOCAL DIAGNOSTICS PASSED for $FEATURE_ID."
+echo "This is NOT an authoritative Gate and does not update feature state."
+echo "Authoritative verification must be obtained from trusted CI for the exact commit."
+exit 3

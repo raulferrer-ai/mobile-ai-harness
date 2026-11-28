@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "workflow_id": 430404227,
+  "workflow_name": "CI",
+  "workflow_path": ".github/workflows/ci.yml",
+  "target_branch": "main",
+  "allowed_events": [
+    "pull_request",
+    "push"
+  ],
+  "required_jobs": {
+    "Harness integrity": [
+      "Validate structure, schemas, links and budgets",
+      "Harness unit tests",
+      "Forbidden IDE/OS artifacts"
+    ],
+    "Secret scan and dependency review": [
+      "Secret and forbidden-file scan"
+    ],
+    "Android sensor": [
+      "Android unit tests"
+    ],
+    "iOS build": [
+      "Build (no signing)"
+    ]
+  },
+  "protected_paths": [
+    ".github/workflows/",
+    ".github/trusted-ci-policy.json",
+    ".github/CODEOWNERS",
+    "scripts/",
+    "Makefile",
+    "harness.env",
+    "AGENTS.md",
+    ".agents/",
+    ".claude/",
+    ".codex/",
+    ".cursor/",
+    ".opencode/"
+  ]
+}
