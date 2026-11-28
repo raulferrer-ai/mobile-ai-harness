@@ -230,7 +230,7 @@ def cmd_platform(args):
     if args.name not in feat["platforms"]:
         die(f"'{args.name}' is not a platform of this feature ({', '.join(feat['platforms'])})")
     if args.state == "sensor_green":
-        die("sensor_green is written only by a passing sensor (make sensor-ios / sensor-android).", 2)
+        die("sensor_green is reserved for trusted verification; local commands cannot set it.", 2)
     if args.state not in MANUAL_PLATFORM_STATES:
         die(f"state must be one of {MANUAL_PLATFORM_STATES}")
     feat["platforms"][args.name] = args.state
@@ -259,7 +259,7 @@ def cmd_gate(args):
     degraded = sorted(p for p in passed if recorded.get(p, {}).get("mode", "test") != "test")
     feat["gate"] = {"passed_at": now(), "sensors": sorted(passed), "degraded": degraded}
     save(data)
-    print(f"Gate recorded for '{feat['id']}'" + (f" (degraded: {', '.join(degraded)})" if degraded else "."))
+    print(f"UNTRUSTED legacy Gate claim recorded for '{feat['id']}'" + (f" (degraded: {', '.join(degraded)})" if degraded else "."))
 
 
 def cmd_done(args):
@@ -356,9 +356,9 @@ def build_parser():
     s.add_argument("--platforms", help="comma-separated subset, default: all in harness.env"); s.set_defaults(fn=cmd_add)
     s = sub.add_parser("start"); s.add_argument("id"); s.set_defaults(fn=cmd_start)
     s = sub.add_parser("platform"); s.add_argument("id"); s.add_argument("name"); s.add_argument("state"); s.set_defaults(fn=cmd_platform)
-    s = sub.add_parser("record-sensor"); s.add_argument("platform"); s.add_argument("--fail", action="store_true")
+    s = sub.add_parser("record-sensor", help="deprecated: local commands cannot create authoritative sensor state"); s.add_argument("platform"); s.add_argument("--fail", action="store_true")
     s.add_argument("--mode", default="test"); s.set_defaults(fn=cmd_record_sensor)
-    s = sub.add_parser("gate"); s.add_argument("id"); s.add_argument("--sensors", required=True); s.set_defaults(fn=cmd_gate)
+    s = sub.add_parser("gate", help="legacy/untrusted: records caller-supplied sensor claims; not authoritative"); s.add_argument("id"); s.add_argument("--sensors", required=True); s.set_defaults(fn=cmd_gate)
     s = sub.add_parser("done"); s.add_argument("id"); s.add_argument("--human-checklist-ok", action="store_true"); s.set_defaults(fn=cmd_done)
     s = sub.add_parser("block"); s.add_argument("id"); s.add_argument("--reason", required=True); s.set_defaults(fn=cmd_block)
     s = sub.add_parser("check"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_check)
