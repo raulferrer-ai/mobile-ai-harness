@@ -1,6 +1,10 @@
 import unittest
 
-from scripts.trusted_ci import evaluate_run, verify_pr_workflow_unchanged
+from scripts.trusted_ci import (
+    evaluate_run,
+    verify_pr_control_plane_unchanged,
+    verify_pr_workflow_unchanged,
+)
 
 
 SHA = "a" * 40
@@ -142,6 +146,47 @@ class TrustedCIEvaluationTests(unittest.TestCase):
             "head": {"sha": "2" * 40},
         }])
         problems = verify_pr_workflow_unchanged(run, POLICY, lambda ref: "same-blob")
+        self.assertEqual(problems, [])
+
+    def test_rejects_pull_request_that_changes_protected_control_plane(self):
+        run = make_run(pull_requests=[{
+            "number": 44,
+            "base": {"ref": "main"},
+        }])
+        policy = dict(POLICY)
+        policy["protected_paths"] = [".github/workflows/", "scripts/", "Makefile"]
+        changed = [
+            {"filename": "src/Feature.swift"},
+            {"filename": "scripts/feature.py"},
+            {"filename": "docs/architecture.md"},
+        ]
+        problems = verify_pr_control_plane_unchanged(run, policy, lambda number: changed)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("scripts/feature.py", problems[0])
+
+    def test_rejects_renaming_a_protected_control_plane_file_outside_protected_path(self):
+        run = make_run(pull_requests=[{
+            "number": 45,
+            "base": {"ref": "main"},
+        }])
+        policy = dict(POLICY)
+        policy["protected_paths"] = ["scripts/"]
+        changed = [{
+            "filename": "tools/feature.py",
+            "previous_filename": "scripts/feature.py",
+        }]
+        problems = verify_pr_control_plane_unchanged(run, policy, lambda number: changed)
+        self.assertTrue(any("scripts/feature.py" in item for item in problems), problems)
+
+    def test_accepts_pull_request_without_protected_path_changes(self):
+        run = make_run(pull_requests=[{
+            "number": 46,
+            "base": {"ref": "main"},
+        }])
+        policy = dict(POLICY)
+        policy["protected_paths"] = ["scripts/", "Makefile"]
+        changed = [{"filename": "src/Feature.swift"}]
+        problems = verify_pr_control_plane_unchanged(run, policy, lambda number: changed)
         self.assertEqual(problems, [])
 
 

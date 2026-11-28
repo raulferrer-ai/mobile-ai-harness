@@ -156,6 +156,48 @@ def verify_pr_workflow_unchanged(
     return problems
 
 
+def verify_pr_control_plane_unchanged(
+    run: dict[str, Any],
+    policy: dict[str, Any],
+    changed_files_for_pr: Any,
+) -> list[str]:
+    """Fail closed when a PR changes paths that define or enforce CI authority."""
+    if run.get("event") != "pull_request":
+        return []
+
+    problems: list[str] = []
+    protected_paths = policy.get("protected_paths") or []
+    for pr in run.get("pull_requests") or []:
+        if (pr.get("base") or {}).get("ref") != policy["target_branch"]:
+            continue
+        number = pr.get("number")
+        if not isinstance(number, int):
+            problems.append("Pull request number is missing; control-plane changes cannot be checked.")
+            continue
+        try:
+            changed_files = changed_files_for_pr(number)
+        except (KeyError, VerificationError, ValueError) as error:
+            problems.append(f"Could not inspect pull-request files for control-plane changes: {error}")
+            continue
+
+        for changed in changed_files:
+            candidates = [changed.get("filename"), changed.get("previous_filename")]
+            for filename in filter(None, candidates):
+                for protected in protected_paths:
+                    matches = (
+                        filename.startswith(protected)
+                        if protected.endswith("/")
+                        else filename == protected
+                    )
+                    if matches:
+                        problems.append(
+                            f"Pull request changes protected control-plane path '{filename}'; "
+                            "this change requires separate human review."
+                        )
+                        break
+    return problems
+
+
 def api_request(method: str, url: str, token: str, payload: dict[str, Any] | None = None) -> Any:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(
@@ -259,7 +301,23 @@ def main() -> int:
                 )
                 return result.get("sha")
 
+            def changed_files_for_pr(number: int) -> list[dict[str, Any]]:
+                collected: list[dict[str, Any]] = []
+                for page in range(1, 101):
+                    page_files = api_request(
+                        "GET",
+                        f"{api_url}/repos/{repository}/pulls/{number}/files?per_page=100&page={page}",
+                        token,
+                    )
+                    if not isinstance(page_files, list):
+                        raise VerificationError("GitHub returned an invalid pull-request file list.")
+                    collected.extend(page_files)
+                    if len(page_files) < 100:
+                        return collected
+                raise VerificationError("Pull request has too many changed-file pages to inspect safely.")
+
             problems.extend(verify_pr_workflow_unchanged(run, policy, workflow_blob_sha))
+            problems.extend(verify_pr_control_plane_unchanged(run, policy, changed_files_for_pr))
 
         publish_check(repository, sha, run, problems, token)
         if problems:

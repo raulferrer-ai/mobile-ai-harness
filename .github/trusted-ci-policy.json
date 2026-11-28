@@ -23,5 +23,19 @@
     "iOS build": [
       "Build (no signing)"
     ]
-  }
+  },
+  "protected_paths": [
+    ".github/workflows/",
+    ".github/trusted-ci-policy.json",
+    ".github/CODEOWNERS",
+    "scripts/",
+    "Makefile",
+    "harness.env",
+    "AGENTS.md",
+    ".agents/",
+    ".claude/",
+    ".codex/",
+    ".cursor/",
+    ".opencode/"
+  ]
 }

@@ -12,6 +12,7 @@ permissions:
   actions: read
   checks: write
   contents: read
+  pull-requests: read
 
 concurrency:
   group: trusted-ci-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}

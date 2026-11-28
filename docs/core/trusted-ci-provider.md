@@ -28,6 +28,8 @@ Optional steps are not required. In particular, Dependency Review remains option
 
 The provider creates a check run on the exact `head_sha`. Its check name must be configured as a required status check in repository rules/branch protection before it can act as a merge gate.
 
+Control-plane path changes are intentionally not self-certified by the same PR. The initial policy treats such changes as a manual-review boundary; a maintainer must review them separately and use an explicit administrative exception if the required check is later enforced. This avoids pretending that a change to the verifier, workflow, tests, or agent permissions can validate itself.
+
 ## Current policy implications
 
 The current CI run `46162087890` is globally successful, but its Android unit-test and iOS build steps were skipped because the corresponding native project/toolchain entry points are not present. Under this policy the run is rejected as incomplete. This is intentional: a missing platform implementation cannot be treated as a passing platform verification.
