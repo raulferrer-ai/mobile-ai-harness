@@ -6,7 +6,7 @@ This roadmap turns the [Architecture](architecture.md), [Domain Model](domain-mo
 
 The objective is not to extract abstractions as quickly as possible. It is to establish trustworthy workflow behavior in the existing harness, then extract the smallest reusable Core that the implementation has demonstrated it needs.
 
-Work is performed on focused implementation branches and reviewed through pull requests. Current IC-010 work is on `fix/ic-010-sensor-authority`, stacked on PR #8 until the CI baseline is merged.
+Work is performed on focused implementation branches and reviewed through pull requests. The CI validation baseline from PR #8 is now integrated into `main`; IC-010 continues on `fix/ic-010-sensor-authority`.
 
 ## 2. Delivery principles
 
@@ -474,7 +474,7 @@ A task is **not done** merely because:
 
 ## 12. Current execution rule
 
-IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 is partially implemented on `fix/ic-010-sensor-authority`; see [IC-010 implementation status](ic-010-implementation-status.md) and [Trusted CI Result Provider](trusted-ci-provider.md). The provider code is not active until merged to the default branch, and independent Gate consumption remains outstanding.
+IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation baseline from PR #8 is integrated into `main`. IC-010 is partially implemented on `fix/ic-010-sensor-authority`; see [IC-010 implementation status](ic-010-implementation-status.md) and [Trusted CI Result Provider](trusted-ci-provider.md). The provider code is not active until merged to the default branch, and independent Gate consumption remains outstanding.
 
 Implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on feature branches and do not merge to the default branch without an explicit review decision.
 
