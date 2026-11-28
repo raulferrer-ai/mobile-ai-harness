@@ -93,8 +93,11 @@ class IC002AdversarialPaths(unittest.TestCase):
     @unittest.expectedFailure
     def test_gate_rejects_sensor_results_after_spec_snapshot_changes(self):
         self.start_feature()
-        self.assertEqual(self.cli("record-sensor", "ios").returncode, 0)
-        self.assertEqual(self.cli("record-sensor", "android").returncode, 0)
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         spec = self.tmp / "features" / "a.feature"
         spec.write_text(SPEC + "\n  # changed after sensor recording\n", encoding="utf-8")
         result = self.cli("gate", "alpha", "--sensors", "ios,android")
@@ -106,8 +109,11 @@ class IC002AdversarialPaths(unittest.TestCase):
     @unittest.expectedFailure
     def test_completion_rejects_cli_flag_without_authenticated_human_approval(self):
         self.start_feature()
-        self.cli("record-sensor", "ios")
-        self.cli("record-sensor", "android")
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         self.assertEqual(self.cli("gate", "alpha", "--sensors", "ios,android").returncode, 0)
         result = self.cli("done", "alpha", "--human-checklist-ok")
         self.assertNotEqual(
