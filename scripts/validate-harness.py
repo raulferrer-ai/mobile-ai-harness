@@ -181,7 +181,7 @@ for md in md_files:
             ERRORS.append(f"broken link '{target}' in {rel_md}")
     if rel_md.parts[0] in ("docs", ".agents") or rel_md.name in ("README.md", "AGENTS.md"):
         for ref in path_re.findall(text):
-            ref = ref.rstrip(".,:;)")
+            ref = ref.split("::", 1)[0].rstrip(".,:;)")
             if not (ROOT / ref).exists():
                 ERRORS.append(f"{rel_md} references missing path '{ref}'")
 
