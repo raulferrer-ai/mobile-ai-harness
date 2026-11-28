@@ -106,12 +106,15 @@ The agent may request a sensor run. It must not be able to create authoritative 
 
 **Acceptance criteria:**
 
-- No agent-accessible local command or mutable board field can create authoritative sensor success.
+- No agent-accessible local command can create authoritative sensor success. Direct workspace edits to the board remain possible, but those mutable claims are untrusted and must not satisfy Gate.
 - Local sensor results are explicitly non-authoritative and cannot satisfy Gate.
+- `sensor.sh` does not write sensor outcomes to `feature_list.json`; `verify-feature.sh` does not record a Gate or report authoritative passage. (Implemented on this branch.)
 - The trusted operation executes the configured check or validates a trusted execution attestation.
 - The actual process exit status is captured by the trusted mechanism.
 - Missing, skipped, malformed, or inconclusive results cannot be interpreted as passing.
-- Regression tests from IC-002 reject direct certification attempts.
+- Regression tests from IC-002 reject direct record-only certification attempts. (Implemented and covered by tests on this branch.)
+
+**Status:** Partially implemented on `fix/ic-010-sensor-authority`. Local record-only certification is rejected, local sensor scripts are diagnostic-only, and local orchestration no longer records a Gate. Trusted CI identity, immutable commit binding, and independent result consumption remain pending; IC-010 is not complete.
 
 ### IC-011 — Make Gate evaluation independently derive its inputs
 
@@ -470,7 +473,7 @@ A task is **not done** merely because:
 
 ## 12. Current execution rule
 
-IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 work proceeds on a dedicated feature branch and begins by establishing the trusted execution boundary in ADR-001; implementation remains pending until the CI result source, workflow trust assumptions, and negative tests are defined.
+IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 is partially implemented on `fix/ic-010-sensor-authority`; see [IC-010 implementation status](ic-010-implementation-status.md). Trusted CI result retrieval, immutable commit binding, and independent Gate consumption remain outstanding.
 
 Implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on feature branches and do not merge to the default branch without an explicit review decision.
 

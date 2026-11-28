@@ -1,6 +1,6 @@
 # ADR-001 — Trusted Sensor Execution Boundary
 
-- **Status:** Accepted as the implementation direction; implementation pending
+- **Status:** Accepted; local certification path partially hardened on `fix/ic-010-sensor-authority`; trusted CI result integration pending
 - **Date:** 2026-11-28
 - **Scope:** IC-010 — Remove agent authority to certify sensor outcomes
 
@@ -78,4 +78,4 @@ IC-010 is complete only when all of the following are demonstrated:
 - Adversarial tests prove that local CLI calls and board edits cannot satisfy the authoritative sensor requirement.
 - The trust assumptions for workflow changes and repository governance are documented and independently reviewed.
 
-This ADR records the architecture decision. It does **not** claim that IC-010 has been implemented or that the current repository already enforces this boundary.
+This ADR records the architecture decision and a partial implementation. The local record-only command now rejects, local sensor scripts no longer write the feature board, and local diagnostic orchestration no longer records or reports a passing Gate. IC-010 is not complete: trusted CI result retrieval, exact commit binding, trusted workflow identity validation, and independent Gate consumption remain to be implemented.
