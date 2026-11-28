@@ -30,7 +30,7 @@ All commands are executed from the repository root.
 | `make init` | `sh init.sh` | When cloning the repo and after updating the template |
 | `make validate-harness` | `python3 scripts/validate-harness.py`, then `python3 .agents/hooks/check-contract-size.py`, then `python3 scripts/scan-secrets.py` | Before each commit and in CI |
 | `make scan-secrets` | `python3 scripts/scan-secrets.py` | To check only secrets |
-| `make audit` | `python3 scripts/audit-architecture.py` | After code changes; part of the gate |
+
 | `make doctor` | `sh scripts/doctor.sh` | When preparing a new machine or environment failures |
 | `make test-harness` | `python3 -m unittest discover -s scripts/tests -v` | After touching scripts or hooks of the harness; in CI |
 | `make status` | `python3 scripts/feature.py status` | At the start and end of each session |
