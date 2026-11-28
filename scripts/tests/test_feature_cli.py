@@ -71,7 +71,7 @@ class FeatureCli(unittest.TestCase):
         self.assertEqual(self.run_cli("record-sensor", "ios").returncode, 2)
         self.assertEqual(self.run_cli("record-sensor", "android").returncode, 2)
         feat = self.board()["features"][0]
-        self.assertEqual(feat["platforms"], {"ios": "in_progress", "android": "in_progress"})
+        self.assertEqual(feat["platforms"], {"ios": "pending", "android": "pending"})
         self.assertNotIn("sensors", feat)
         self.assertIsNone(feat["gate"])
         self.assertNotEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
@@ -84,7 +84,7 @@ class FeatureCli(unittest.TestCase):
         self.add_and_start()
         self.assertEqual(self.run_cli("record-sensor", "ios", "--fail").returncode, 2)
         feat = self.board()["features"][0]
-        self.assertEqual(feat["platforms"]["ios"], "in_progress")
+        self.assertEqual(feat["platforms"]["ios"], "pending")
         self.assertNotIn("sensors", feat)
         self.assertIsNone(feat["gate"])
 
@@ -122,7 +122,7 @@ class FeatureCli(unittest.TestCase):
         r = self.run_cli("record-sensor", "ios")
         self.assertEqual(r.returncode, 2)
         feat = self.board()["features"][0]
-        self.assertEqual(feat["platforms"]["ios"], "in_progress")
+        self.assertEqual(feat["platforms"]["ios"], "pending")
         self.assertNotIn("sensors", feat)
 
     def test_attack_gate_accepts_caller_claims_without_sensor_records(self):
