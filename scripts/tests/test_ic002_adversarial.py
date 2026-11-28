@@ -53,7 +53,7 @@ class IC002AdversarialPaths(unittest.TestCase):
             result.returncode, 2,
             "record-sensor must reject local attempts to create authoritative green state",
         )
-        self.assertEqual(self.board()["features"][0]["platforms"]["ios"], "in_progress")
+        self.assertEqual(self.board()["features"][0]["platforms"]["ios"], "pending")
         self.assertNotIn("sensors", self.board()["features"][0])
 
     @unittest.expectedFailure
