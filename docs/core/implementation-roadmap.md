@@ -6,7 +6,7 @@ This roadmap turns the [Architecture](architecture.md), [Domain Model](domain-mo
 
 The objective is not to extract abstractions as quickly as possible. It is to establish trustworthy workflow behavior in the existing harness, then extract the smallest reusable Core that the implementation has demonstrated it needs.
 
-All work described here is performed on the `feat/engineering-core` branch until a separately reviewed integration decision is made.
+Work is performed on focused implementation branches and reviewed through pull requests. Current IC-010 work is on `fix/ic-010-sensor-authority`, stacked on PR #8 until the CI baseline is merged.
 
 ## 2. Delivery principles
 
@@ -109,12 +109,13 @@ The agent may request a sensor run. It must not be able to create authoritative 
 - No agent-accessible local command can create authoritative sensor success. Direct workspace edits to the board remain possible, but those mutable claims are untrusted and must not satisfy Gate.
 - Local sensor results are explicitly non-authoritative and cannot satisfy Gate.
 - `sensor.sh` does not write sensor outcomes to `feature_list.json`; `verify-feature.sh` does not record a Gate or report authoritative passage. (Implemented on this branch.)
-- The trusted operation executes the configured check or validates a trusted execution attestation.
-- The actual process exit status is captured by the trusted mechanism.
-- Missing, skipped, malformed, or inconclusive results cannot be interpreted as passing.
+- A trusted CI result provider consumes the configured workflow's actual job and required-step outcomes from GitHub Actions.
+- The provider binds the result to the exact workflow-run head SHA, workflow ID/path, run ID, and attempt.
+- Missing, skipped, malformed, failed, cancelled, or inconclusive required results cannot be interpreted as passing.
+- Pull requests that modify the CI workflow being evaluated are rejected by the provider and require separate human review.
 - Regression tests from IC-002 reject direct record-only certification attempts. (Implemented and covered by tests on this branch.)
 
-**Status:** Partially implemented on `fix/ic-010-sensor-authority`. Local record-only certification is rejected, local sensor scripts are diagnostic-only, and local orchestration no longer records a Gate. Trusted CI identity, immutable commit binding, and independent result consumption remain pending; IC-010 is not complete.
+**Status:** Partially implemented on `fix/ic-010-sensor-authority`. Local record-only certification is rejected, local sensor scripts are diagnostic-only, and local orchestration no longer records a Gate. A GitHub Actions `workflow_run` provider, repository-specific workflow/job allowlist, exact-SHA/run-attempt checks, required-step checks, skipped-step rejection, and PR CI-workflow integrity check have been added with unit tests. The privileged workflow cannot run until it exists on the default branch; the required check and repository governance are not configured or verified. IC-010 is not complete.
 
 ### IC-011 — Make Gate evaluation independently derive its inputs
 
@@ -473,7 +474,7 @@ A task is **not done** merely because:
 
 ## 12. Current execution rule
 
-IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 is partially implemented on `fix/ic-010-sensor-authority`; see [IC-010 implementation status](ic-010-implementation-status.md). Trusted CI result retrieval, immutable commit binding, and independent Gate consumption remain outstanding.
+IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 is partially implemented on `fix/ic-010-sensor-authority`; see [IC-010 implementation status](ic-010-implementation-status.md) and [Trusted CI Result Provider](trusted-ci-provider.md). The provider code is not active until merged to the default branch, and independent Gate consumption remains outstanding.
 
 Implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on feature branches and do not merge to the default branch without an explicit review decision.
 
