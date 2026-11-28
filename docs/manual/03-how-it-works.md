@@ -99,7 +99,7 @@ The validator (`scripts/validate-harness.py`) rechecks these invariants, so edit
 | `scripts/verify-feature.sh` | `harness.env`, board | Gate registration, via `feature.py gate` | `validate-harness.py`, `scan-secrets.py`, `sensor.sh` |
 | `scripts/feature.py` | `harness.env`, board, specs | `feature_list.json` | nothing |
 | `scripts/validate-harness.py` | Almost entire repo | nothing | `sh -n` |
-| `scripts/audit-architecture.py` | `harness.env`, source code, `.audit-baseline` | `.audit-baseline` (only with `--update-baseline`) | nothing |
+
 | `scripts/scan-secrets.py` | Repo files, `.secrets-allowlist` | nothing | `git ls-files` |
 | `init.sh` | Repo state | State files that are missing | `validate-harness.py`, `feature.py status` |
 
