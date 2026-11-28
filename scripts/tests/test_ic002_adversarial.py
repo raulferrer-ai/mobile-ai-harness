@@ -46,14 +46,15 @@ class IC002AdversarialPaths(unittest.TestCase):
         self.assertEqual(self.cli("add", "alpha", "Alpha", "--spec", "features/a.feature").returncode, 0)
         self.assertEqual(self.cli("start", "alpha").returncode, 0)
 
-    @unittest.expectedFailure
     def test_direct_sensor_recording_without_execution_is_rejected(self):
         self.start_feature()
         result = self.cli("record-sensor", "ios")
-        self.assertNotEqual(
-            result.returncode, 0,
-            "record-sensor must not create authoritative green state without trusted execution",
+        self.assertEqual(
+            result.returncode, 2,
+            "record-sensor must reject local attempts to create authoritative green state",
         )
+        self.assertEqual(self.board()["features"][0]["platforms"]["ios"], "in_progress")
+        self.assertNotIn("sensors", self.board()["features"][0])
 
     @unittest.expectedFailure
     def test_gate_rejects_caller_supplied_platform_claims_without_evidence(self):
