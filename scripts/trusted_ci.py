@@ -272,15 +272,30 @@ def main() -> int:
         policy = load_policy()
         with open(event_path, encoding="utf-8") as handle:
             event_payload = json.load(handle)
-        run = event_payload.get("workflow_run") or {}
-        if run.get("repository", {}).get("full_name") != repository:
-            raise VerificationError("Event repository does not match GITHUB_REPOSITORY.")
-        run_id = run.get("id")
-        sha = run.get("head_sha")
-        if not isinstance(run_id, int) or not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+        event_run = event_payload.get("workflow_run") or {}
+        event_repository = (event_payload.get("repository") or {}).get("full_name")
+        if event_repository != repository:
+            raise VerificationError("Webhook repository does not match GITHUB_REPOSITORY.")
+        run_id = event_run.get("id")
+        event_sha = event_run.get("head_sha")
+        event_attempt = event_run.get("run_attempt")
+        if not isinstance(run_id, int) or not isinstance(event_sha, str) or not SHA_RE.fullmatch(event_sha):
             raise VerificationError("Event is missing a valid run ID or head SHA.")
 
         api_url = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+        run = api_request(
+            "GET",
+            f"{api_url}/repos/{repository}/actions/runs/{run_id}",
+            token,
+        )
+        if (
+            run.get("id") != run_id
+            or run.get("head_sha") != event_sha
+            or run.get("run_attempt") != event_attempt
+        ):
+            raise VerificationError("Webhook run identity does not match the canonical Actions API record.")
+        sha = run.get("head_sha")
+
         jobs_response = api_request(
             "GET",
             f"{api_url}/repos/{repository}/actions/runs/{run_id}/jobs?per_page=100&filter=latest",
