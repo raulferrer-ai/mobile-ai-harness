@@ -20,16 +20,16 @@ Complete documentation for teams that are going to build their **iOS and Android
 
 | Document | What it contains |
 | --- | --- |
-| [01 - Origin and philosophy](01-origen-y-filosofia.md) | The original idea, how it was developed, what problems it solves and what it does not promise |
-| [02 - Concepts and glossary](02-conceptos-y-glosario.md) | The product vocabulary, with industrial quality analogies |
-| [03 - How it works](03-como-funciona.md) | Harness architecture, feature life cycle and security model |
-| [04 - File reference](04-referencia-de-ficheros.md) | What is each repo file, who touches it and when |
-| [05 - Command reference](05-referencia-de-comandos.md) | Every command, parameter, exit code and external command that is executed |
-| [06 - Configuration reference](06-referencia-de-configuracion.md) | Every `harness.env` key, each IA tool permission rule and each CI job |
-| [07 - Step by step guide](07-guia-paso-a-paso.md) | From designs and functionalities to verified apps, phase by phase |
-| [08 - Publication on the stores](08-publicacion-en-las-stores.md) | From the verified app to App Store and Google Play |
-| [09 - Roles and governance](09-roles-y-gobierno.md) | Who does what, approvals, IA use and metrics |
-| [10 - Troubleshooting and FAQ](10-solucion-de-problemas-y-faq.md) | Symptoms, causes, fixes and frequently asked questions |
+| [01 - Origin and philosophy](01-origin-and-philosophy.md) | The original idea, how it was developed, what problems it solves and what it does not promise |
+| [02 - Concepts and glossary](02-concepts-and-glossary.md) | The product vocabulary, with industrial quality analogies |
+| [03 - How it works](03-how-it-works.md) | Harness architecture, feature life cycle and security model |
+| [04 - File reference](04-file-reference.md) | What is each repo file, who touches it and when |
+| [05 - Command reference](05-command-reference.md) | Every command, parameter, exit code and external command that is executed |
+| [06 - Configuration reference](06-configuration-reference.md) | Every `harness.env` key, each IA tool permission rule and each CI job |
+| [07 - Step by step guide](07-step-by-step-guide.md) | From designs and functionalities to verified apps, phase by phase |
+| [08 - Publication on the stores](08-publication-on-stores.md) | From the verified app to App Store and Google Play |
+| [09 - Roles and governance](09-roles-and-governance.md) | Who does what, approvals, IA use and metrics |
+| [10 - Troubleshooting and FAQ](10-troubleshooting-and-faq.md) | Symptoms, causes, fixes and frequently asked questions |
 
 ## Assurance that the manual is complete
 
