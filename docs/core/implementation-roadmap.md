@@ -100,13 +100,14 @@ Record the current execution model: which processes run as the agent's user, whi
 **Priority:** P0  
 **Type:** Security implementation
 
-Replace any agent-writable sensor status path with a trusted verification operation.
+Replace any agent-writable sensor status path with a trusted verification operation. The architectural decision is recorded in [ADR-001 — Trusted Sensor Execution Boundary](decisions/ADR-001-trusted-sensor-execution.md).
 
-The agent may request a sensor run. It must not be able to create authoritative success by invoking a record-only command, setting a flag, editing a status file, or supplying a claimed exit code.
+The agent may request a sensor run. It must not be able to create authoritative success by invoking a record-only command, setting a flag, editing a status file, or supplying a claimed exit code. Because the current agent and local scripts share the same workspace permissions and process identity, local wrappers, hidden commands, environment variables, and adapter deny rules cannot establish this trust boundary. Local sensor runs are therefore diagnostic only; authoritative verification must come from an independently controlled CI execution bound to an immutable commit.
 
 **Acceptance criteria:**
 
-- No agent-accessible command can directly set an authoritative sensor to green.
+- No agent-accessible local command or mutable board field can create authoritative sensor success.
+- Local sensor results are explicitly non-authoritative and cannot satisfy Gate.
 - The trusted operation executes the configured check or validates a trusted execution attestation.
 - The actual process exit status is captured by the trusted mechanism.
 - Missing, skipped, malformed, or inconclusive results cannot be interpreted as passing.
@@ -469,9 +470,9 @@ A task is **not done** merely because:
 
 ## 12. Current execution rule
 
-Work begins with **IC-001**, followed by **IC-002**. Do not modify verifier or Gate behavior until the existing paths and bypasses have been mapped and captured in regression tests.
+IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 work proceeds on a dedicated feature branch and begins by establishing the trusted execution boundary in ADR-001; implementation remains pending until the CI result source, workflow trust assumptions, and negative tests are defined.
 
-After IC-002, implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on `feat/engineering-core` and do not merge to the default branch without an explicit review decision.
+Implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on feature branches and do not merge to the default branch without an explicit review decision.
 
 ## 13. Related documents
 
