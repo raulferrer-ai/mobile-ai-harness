@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.trusted_ci import evaluate_run
+from scripts.trusted_ci import evaluate_run, verify_pr_workflow_unchanged
 
 
 SHA = "a" * 40
@@ -116,6 +116,33 @@ class TrustedCIEvaluationTests(unittest.TestCase):
 
     def test_rejects_incomplete_run(self):
         self.assert_rejected(make_run(status="in_progress"), expected_fragment="not completed successfully")
+
+    def test_rejects_skipped_ios_build_even_when_job_is_success(self):
+        jobs = passing_jobs()
+        jobs.append(make_job("iOS build", ["Build (no signing)"]))
+        jobs[-1]["steps"][0]["conclusion"] = "skipped"
+        policy = dict(POLICY)
+        policy["required_jobs"] = dict(POLICY["required_jobs"])
+        policy["required_jobs"]["iOS build"] = ["Build (no signing)"]
+        problems = evaluate_run(make_run(), jobs, policy, REPOSITORY)
+        self.assertTrue(any("skipped is not a pass" in item for item in problems), problems)
+
+    def test_rejects_pull_request_that_changes_ci_workflow(self):
+        run = make_run(pull_requests=[{
+            "base": {"ref": "main", "sha": "1" * 40},
+            "head": {"sha": "2" * 40},
+        }])
+        blobs = {"1" * 40: "base-blob", "2" * 40: "changed-blob"}
+        problems = verify_pr_workflow_unchanged(run, POLICY, lambda ref: blobs[ref])
+        self.assertTrue(any("modifies the CI workflow" in item for item in problems), problems)
+
+    def test_accepts_pull_request_with_unchanged_ci_workflow(self):
+        run = make_run(pull_requests=[{
+            "base": {"ref": "main", "sha": "1" * 40},
+            "head": {"sha": "2" * 40},
+        }])
+        problems = verify_pr_workflow_unchanged(run, POLICY, lambda ref: "same-blob")
+        self.assertEqual(problems, [])
 
 
 if __name__ == "__main__":

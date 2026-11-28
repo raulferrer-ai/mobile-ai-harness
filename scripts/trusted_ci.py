@@ -121,7 +121,42 @@ def evaluate_run(
     return problems
 
 
-def api_request(method: str, url: str, token: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+def verify_pr_workflow_unchanged(
+    run: dict[str, Any],
+    policy: dict[str, Any],
+    blob_sha_for_ref: Any,
+) -> list[str]:
+    """Reject PRs that modify the workflow whose output is being evaluated."""
+    if run.get("event") != "pull_request":
+        return []
+
+    problems: list[str] = []
+    pull_requests = run.get("pull_requests") or []
+    for pr in pull_requests:
+        base = pr.get("base") or {}
+        base_ref = base.get("ref")
+        base_sha = base.get("sha")
+        head_sha = (pr.get("head") or {}).get("sha") or run.get("head_sha")
+        if base_ref != policy["target_branch"]:
+            continue
+        if not isinstance(base_sha, str) or not isinstance(head_sha, str):
+            problems.append("Pull request is missing base/head SHA metadata for workflow integrity validation.")
+            continue
+        try:
+            base_blob = blob_sha_for_ref(base_sha)
+            head_blob = blob_sha_for_ref(head_sha)
+        except (KeyError, VerificationError, ValueError) as error:
+            problems.append(f"Could not validate CI workflow integrity: {error}")
+            continue
+        if not base_blob or not head_blob or base_blob != head_blob:
+            problems.append(
+                "Pull request modifies the CI workflow being evaluated; "
+                "that control-plane change requires separate human review."
+            )
+    return problems
+
+
+def api_request(method: str, url: str, token: str, payload: dict[str, Any] | None = None) -> Any:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(
         url,
@@ -214,6 +249,18 @@ def main() -> int:
             raise VerificationError("Job list is incomplete; refusing to evaluate partial evidence.")
 
         problems = evaluate_run(run, jobs, policy, repository)
+
+        if run.get("event") == "pull_request":
+            def workflow_blob_sha(ref: str) -> str | None:
+                result = api_request(
+                    "GET",
+                    f"{api_url}/repos/{repository}/contents/{policy['workflow_path']}?ref={ref}",
+                    token,
+                )
+                return result.get("sha")
+
+            problems.extend(verify_pr_workflow_unchanged(run, policy, workflow_blob_sha))
+
         publish_check(repository, sha, run, problems, token)
         if problems:
             print("Trusted CI verification failed:")
