@@ -61,32 +61,32 @@ class FeatureCli(unittest.TestCase):
         self.add_and_start()
         self.assertNotEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
 
-    def test_full_happy_path(self):
+    def test_sensor_runner_does_not_write_board_sensor_state(self):
+        script = (self.tmp / "scripts" / "sensor.sh").read_text(encoding="utf-8")
+        self.assertNotIn("record-sensor", script)
+        self.assertIn("not authoritative", script)
+
+    def test_local_sensor_recording_cannot_certify_or_complete_feature(self):
         self.add_and_start()
-        self.assertEqual(self.run_cli("record-sensor", "ios").returncode, 0)
-        self.assertEqual(self.run_cli("record-sensor", "android").returncode, 0)
-        self.assertEqual(self.run_cli("gate", "alpha", "--sensors", "ios,android").returncode, 0)
-        self.assertEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
+        self.assertEqual(self.run_cli("record-sensor", "ios").returncode, 2)
+        self.assertEqual(self.run_cli("record-sensor", "android").returncode, 2)
         feat = self.board()["features"][0]
-        self.assertEqual(feat["status"], "done")
-        self.assertTrue(feat["verified"])
-        self.assertEqual(self.run_cli("validate").returncode, 0)
+        self.assertEqual(feat["platforms"], {"ios": "in_progress", "android": "in_progress"})
+        self.assertNotIn("sensors", feat)
+        self.assertIsNone(feat["gate"])
+        self.assertNotEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
 
     def test_gate_incomplete_when_a_platform_missing(self):
         self.add_and_start()
-        self.run_cli("record-sensor", "ios")
         self.assertEqual(self.run_cli("gate", "alpha", "--sensors", "ios").returncode, 3)
 
-    def test_red_sensor_invalidates_gate(self):
+    def test_local_failed_sensor_cannot_mutate_authoritative_board(self):
         self.add_and_start()
-        self.run_cli("record-sensor", "ios")
-        self.run_cli("record-sensor", "android")
-        self.run_cli("gate", "alpha", "--sensors", "ios,android")
-        self.run_cli("record-sensor", "ios", "--fail")
+        self.assertEqual(self.run_cli("record-sensor", "ios", "--fail").returncode, 2)
         feat = self.board()["features"][0]
-        self.assertIsNone(feat["gate"])
         self.assertEqual(feat["platforms"]["ios"], "in_progress")
-        self.assertNotEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
+        self.assertNotIn("sensors", feat)
+        self.assertIsNone(feat["gate"])
 
     def test_validator_catches_hand_edited_done(self):
         self.add_and_start()
@@ -100,9 +100,8 @@ class FeatureCli(unittest.TestCase):
     def test_single_platform_feature(self):
         self.assertEqual(self.run_cli("add", "solo", "Solo", "--spec", "features/a.feature", "--platforms", "android").returncode, 0)
         self.run_cli("start", "solo")
-        self.run_cli("record-sensor", "android")
-        self.assertEqual(self.run_cli("gate", "solo", "--sensors", "android").returncode, 0)
-        self.assertEqual(self.run_cli("done", "solo", "--human-checklist-ok").returncode, 0)
+        self.assertEqual(self.run_cli("record-sensor", "android").returncode, 2)
+        self.assertNotEqual(self.run_cli("done", "solo", "--human-checklist-ok").returncode, 0)
 
     def test_import_legacy_array_board(self):
         legacy = [{"id": "plant-list", "title": "List", "status": "done", "platforms": ["ios", "android"],
@@ -117,14 +116,14 @@ class FeatureCli(unittest.TestCase):
     # These tests intentionally capture currently accepted bypasses. They should be
     # inverted to assert rejection when the corresponding hardening task is implemented.
 
-    def test_attack_direct_record_sensor_without_running_check_is_accepted(self):
-        """A caller can manufacture sensor_green by invoking the record-only CLI."""
+    def test_attack_direct_record_sensor_without_running_check_is_rejected(self):
+        """A record-only CLI invocation cannot create authoritative sensor state."""
         self.add_and_start()
         r = self.run_cli("record-sensor", "ios")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.returncode, 2)
         feat = self.board()["features"][0]
-        self.assertEqual(feat["platforms"]["ios"], "sensor_green")
-        self.assertEqual(feat["sensors"]["ios"]["mode"], "test")
+        self.assertEqual(feat["platforms"]["ios"], "in_progress")
+        self.assertNotIn("sensors", feat)
 
     def test_attack_gate_accepts_caller_claims_without_sensor_records(self):
         """Gate trusts --sensors even when no sensor execution metadata exists."""
@@ -159,8 +158,11 @@ class FeatureCli(unittest.TestCase):
     def test_attack_gate_and_completion_accept_results_after_spec_changes(self):
         """A passing result is not bound to the source/spec snapshot."""
         self.add_and_start()
-        self.assertEqual(self.run_cli("record-sensor", "ios").returncode, 0)
-        self.assertEqual(self.run_cli("record-sensor", "android").returncode, 0)
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         spec = self.tmp / "features" / "a.feature"
         spec.write_text(SPEC + "\\n  # changed after sensor recording\\n", encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "alpha", "--sensors", "ios,android").returncode, 0)
@@ -171,8 +173,11 @@ class FeatureCli(unittest.TestCase):
     def test_attack_completion_flag_is_accepted_without_authenticated_human(self):
         """The CLI accepts the same boolean flag regardless of who invokes it."""
         self.add_and_start()
-        self.run_cli("record-sensor", "ios")
-        self.run_cli("record-sensor", "android")
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         self.assertEqual(self.run_cli("gate", "alpha", "--sensors", "ios,android").returncode, 0)
         done = self.run_cli("done", "alpha", "--human-checklist-ok")
         self.assertEqual(done.returncode, 0, done.stderr)

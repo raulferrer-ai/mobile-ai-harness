@@ -46,14 +46,15 @@ class IC002AdversarialPaths(unittest.TestCase):
         self.assertEqual(self.cli("add", "alpha", "Alpha", "--spec", "features/a.feature").returncode, 0)
         self.assertEqual(self.cli("start", "alpha").returncode, 0)
 
-    @unittest.expectedFailure
     def test_direct_sensor_recording_without_execution_is_rejected(self):
         self.start_feature()
         result = self.cli("record-sensor", "ios")
-        self.assertNotEqual(
-            result.returncode, 0,
-            "record-sensor must not create authoritative green state without trusted execution",
+        self.assertEqual(
+            result.returncode, 2,
+            "record-sensor must reject local attempts to create authoritative green state",
         )
+        self.assertEqual(self.board()["features"][0]["platforms"]["ios"], "in_progress")
+        self.assertNotIn("sensors", self.board()["features"][0])
 
     @unittest.expectedFailure
     def test_gate_rejects_caller_supplied_platform_claims_without_evidence(self):
@@ -92,8 +93,11 @@ class IC002AdversarialPaths(unittest.TestCase):
     @unittest.expectedFailure
     def test_gate_rejects_sensor_results_after_spec_snapshot_changes(self):
         self.start_feature()
-        self.assertEqual(self.cli("record-sensor", "ios").returncode, 0)
-        self.assertEqual(self.cli("record-sensor", "android").returncode, 0)
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         spec = self.tmp / "features" / "a.feature"
         spec.write_text(SPEC + "\n  # changed after sensor recording\n", encoding="utf-8")
         result = self.cli("gate", "alpha", "--sensors", "ios,android")
@@ -105,8 +109,11 @@ class IC002AdversarialPaths(unittest.TestCase):
     @unittest.expectedFailure
     def test_completion_rejects_cli_flag_without_authenticated_human_approval(self):
         self.start_feature()
-        self.cli("record-sensor", "ios")
-        self.cli("record-sensor", "android")
+        data = self.board()
+        feat = data["features"][0]
+        feat["platforms"] = {"ios": "sensor_green", "android": "sensor_green"}
+        feat["sensors"] = {"ios": {"at": "forged", "mode": "test"}, "android": {"at": "forged", "mode": "test"}}
+        (self.tmp / "feature_list.json").write_text(json.dumps(data), encoding="utf-8")
         self.assertEqual(self.cli("gate", "alpha", "--sensors", "ios,android").returncode, 0)
         result = self.cli("done", "alpha", "--human-checklist-ok")
         self.assertNotEqual(

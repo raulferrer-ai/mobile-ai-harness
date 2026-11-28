@@ -30,10 +30,10 @@ test-harness: ## Run the harness' own unit tests
 status: ## Show the feature board and what to do next
 	python3 scripts/feature.py status
 
-sensor-ios: ## iOS sensor (tests on a simulator)
+sensor-ios: ## Local iOS diagnostics (not authoritative verification)
 	sh scripts/sensor.sh ios
 
-sensor-android: ## Android sensor (JVM unit tests)
+sensor-android: ## Local Android diagnostics (not authoritative verification)
 	sh scripts/sensor.sh android
 
 sensors: sensor-ios sensor-android ## Both platform sensors
@@ -47,10 +47,10 @@ lint-ios: ## Optional iOS lint (IOS_LINT_CMD)
 lint-android: ## Optional Android lint (ANDROID_LINT_TASK)
 	sh scripts/sensor.sh lint-android
 
-gate: ## Dual gate for the in_progress feature (or FEATURE=<id>)
+gate: ## Local diagnostics only; does not record an authoritative Gate
 	sh scripts/verify-feature.sh $(FEATURE)
 
-verify: validate-harness test-harness gate ## Harness checks, then the gate
+verify: validate-harness test-harness gate ## Harness checks and local diagnostics (no authoritative Gate)
 
 simulators: ## List available iOS simulators
 	xcrun simctl list devices available
