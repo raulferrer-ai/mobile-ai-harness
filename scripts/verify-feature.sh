@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
-# Dual gate: the last automated lock before a feature can be closed.
+# Local diagnostic runner. It deliberately does not record sensor state or Gate results.
 # Usage: sh scripts/verify-feature.sh [feature-id]     (default: the in_progress feature)
-# Env:   SKIP_SENSORS="ios"   skip a platform explicitly (result is PARTIAL, exit 3, no gate recorded)
-# Exit:  0 passed | 1 failed | 3 partial (a sensor was unavailable or skipped)
+# Env:   SKIP_SENSORS="ios"   skip a platform explicitly (result is incomplete, exit 3)
+# Exit:  1 local check failed | 3 incomplete OR diagnostics passed without authoritative CI verification
 set -eu
 cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
