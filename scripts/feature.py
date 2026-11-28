@@ -239,29 +239,11 @@ def cmd_platform(args):
 
 
 def cmd_record_sensor(args):
-    data = load()
-    cur = active(data)
-    if len(cur) != 1:
-        print("note: no single in_progress feature; sensor result not recorded on the board.")
-        return
-    feat = cur[0]
-    if args.platform not in feat["platforms"]:
-        print(f"note: {args.platform} is not a platform of '{feat['id']}'; not recorded.")
-        return
-    sensors = feat.setdefault("sensors", {})
-    if args.fail:
-        feat["platforms"][args.platform] = "in_progress"
-        sensors.pop(args.platform, None)
-        gate_note = " (previous gate invalidated)" if feat.get("gate") else ""
-        feat["gate"] = None
-        save(data)
-        print(f"{feat['id']}: {args.platform} -> in_progress (sensor red){gate_note}")
-        return
-    feat["platforms"][args.platform] = "sensor_green"
-    sensors[args.platform] = {"at": now(), "mode": args.mode}
-    feat["gate"] = None  # any new sensor result invalidates an older gate
-    save(data)
-    print(f"{feat['id']}: {args.platform} -> sensor_green ({args.mode})")
+    die(
+        "local sensor results cannot be recorded as authoritative state. "
+        "Run the local check for diagnostics; authoritative verification must come from trusted CI.",
+        2,
+    )
 
 
 def cmd_gate(args):
