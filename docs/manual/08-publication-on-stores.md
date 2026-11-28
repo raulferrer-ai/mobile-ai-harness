@@ -1,6 +1,6 @@
 # 08 - Publication on the Stores
 
-This chapter continues where the step-by-step guide ends [07](07-guia-paso-a-paso.md): you have a **verified candidate version** of the two apps and want to publish them in App Store and Google Play.
+This chapter continues where the step-by-step guide ends [07](07-step-by-step-guide.md): you have a **verified candidate version** of the two apps and want to publish them in App Store and Google Play.
 
 ## 0. Scope and Warnings
 

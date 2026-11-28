@@ -1,6 +1,6 @@
 # 07 - Step-by-Step Guide: From Designs and Functionalities to Verified Apps
 
-This guide starts from a concrete situation: **your company already has graphic designs and product-defined functionalities**, and wants to obtain Android and iOS applications ready for publication. It covers from preparation to having a verified candidate version. Publication in the stores is explained in the [chapter 08](08-publicacion-en-las-stores.md).
+This guide starts from a concrete situation: **your company already has graphic designs and product-defined functionalities**, and wants to obtain Android and iOS applications ready for publication. It covers from preparation to having a verified candidate version. Publication in the stores is explained in the [chapter 08](08-publication-on-stores.md).
 
 ## 0. Overview
 
@@ -22,14 +22,14 @@ This guide starts from a concrete situation: **your company already has graphic 
 
 **Objetivo:** que existan las personas, los permisos y las cuentas antes de escribir código.
 
-1. **Nombrar roles** (ver capítulo [09](09-roles-y-gobierno.md)): responsable de producto, responsable del harness, responsable de seguridad, responsable de privacidad, gobierno de IA, responsable de release y QA.
+1. **Nombrar roles** (ver capítulo [09](09-roles-and-governance.md)): responsable de producto, responsable del harness, responsable de seguridad, responsable de privacidad, gobierno de IA, responsable de release y QA.
 2. **Aprobar las herramientas de IA** y el plan o tenant a usar. Anótelo en `docs/ai-governance.md` (sección 2). Decida qué clases de datos pueden entrar en un prompt (sección 3 del mismo documento).
 3. **Crear el repositorio** en su plataforma de código. Active:
    - protección de la rama principal: PR obligatorio, revisión de propietarios de código, sin push forzado;
    - escaneo de secretos y protección de push, alertas de dependencias;
    - permisos de flujos de trabajo de solo lectura por defecto.
 4. **Crear los equipos** que figurarán en `.github/CODEOWNERS` (por ejemplo líderes móviles, equipo iOS, equipo Android, seguridad, privacidad, gobierno de IA). Deben tener permiso de escritura.
-5. **Abrir las cuentas de las stores** pronto, porque algunas verificaciones tardan: Apple Developer Program (como organización, requiere identificación legal de la empresa) y Google Play Console (cuenta de organización, con verificación). Detalle en el capítulo [08](08-publicacion-en-las-stores.md).
+5. **Abrir las cuentas de las stores** pronto, porque algunas verificaciones tardan: Apple Developer Program (como organización, requiere identificación legal de la empresa) y Google Play Console (cuenta de organización, con verificación). Detalle en el capítulo [08](08-publication-on-stores.md).
 6. **Preparar los equipos de trabajo:** Mac con Xcode para iOS (una Mac por desarrollador iOS o un servicio de CI en macOS); JDK 17 o superior y Android Studio para Android; Python 3.9 o superior; git y make.
 
 **Criterio de salida:** roles nombrados, repositorio protegido, herramientas de IA aprobadas, cuentas de stores en curso.
@@ -251,7 +251,7 @@ If something had to be corrected, register it in `progress/flywheel-log.md` (tem
    - **Resources:** icons, images, fonts, app icon and launch screen. In iOS they go to the resource catalog and project configuration; in Android, to the resource folders and manifest.
    - **Localization:** string catalog (iOS) and `strings.xml` (Android) with the keys of the text book.
    - **Base navigation** and **composition root** (`App` in iOS, `AppContainer` in Android), with simulated repositories.
-3. Run `make sensor-ios` and `make sensor-android` until green, and then `make audit` (must be clean: rules are fulfilled from the beginning).
+3. Run `make sensor-ios` and `make sensor-android` until green, and review architecture rules manually against the platform contracts.
 4. **Human visual review:** open the app alongside the design and compare, component by component, colors, typography, spacing and states, in light and dark mode and with text at large size. This is the starting point for no subsequent feature introduces loose values.
 5. Complete and close the feature as any other (see phase 6, steps G to J).
 
@@ -301,7 +301,7 @@ If the sensor returns "not available" (code 3), the problem is the environment (
 
 ### D. Review platform 1 (persona)
 
-Review the change as any other, with special attention to what agents usually do bad: invented APIs, weakened tests, unwanted scope, new dependencies, hand-written design values. Run `make audit` if in doubt about layer rules. Make commit of platform 1.
+Review the change as any other, with special attention to what agents usually do bad: invented APIs, weakened tests, unwanted scope, new dependencies, hand-written design values. Review the platform contracts and relevant architecture decisions when in doubt about layer rules. Make commit of platform 1.
 
 ### E. Implement platform 2 and measure (agent)
 
@@ -346,7 +346,7 @@ Use the PR template: evidence of sensors and gate, dual checklist, IA assistance
 | Two agents or people work at the same time | One branch and work tree per feature (e.g. with `git worktree`); never share a tree |
 | Conflict in `feature_list.json` | Do not merge manually: take the version from the main branch and repeat the CLI and sensor commands |
 | A sensor fails due to environment, not code | `make doctor`; if it's a tool version, adjust `harness.env`; do not mark by hand |
-| A `make audit` violation is legitimate | Exempt that line with `audit:allow` and the reason, or decide with an ADR |
+| An architecture concern is legitimate | Document the exception and rationale in an ADR |
 
 ## Fase 7. Calidad transversal
 
@@ -365,7 +365,7 @@ Before freezing, the team reviews what unit tests do not cover. Record the resul
 | Datos | Instalación limpia frente a actualización desde una versión anterior; migraciones |
 | Localización | Todos los idiomas, textos largos, formatos de fecha y número, plurales |
 | Paridad | `docs/parity-matrix.md` final: cada diferencia intencionada documentada |
-| Deuda de arquitectura | `.audit-baseline` vacío o con excepciones aceptadas por escrito |
+| Architecture debt | Documented exceptions and accepted trade-offs in ADRs |
 | QA exploratorio | Sesiones con objetivos concretos sobre los flujos principales |
 
 ## Fase 8. Versión candidata
@@ -384,7 +384,7 @@ Before freezing, the team reviews what unit tests do not cover. Record the resul
 | Trazabilidad | `progress/log.md` y `CHANGELOG` al día; etiqueta de git creada |
 | Recuperación | Plan de retirada o corrección rápida acordado |
 
-With the candidate version frozen, the release team continues with [chapter 08](08-publicacion-en-las-stores.md).
+With the candidate version frozen, the release team continues with [chapter 08](08-publication-on-stores.md).
 
 ## Apéndice A. Example Messages for Agents
 
@@ -419,5 +419,5 @@ With the candidate version frozen, the release team continues with [chapter 08](
 | 2 | `python3 scripts/feature.py add ...`, `make status` |
 | 3 | `make simulators`, `make sensor-ios`, `make sensor-android` |
 | 4 | `python3 scripts/feature.py start`, `make gate`, `python3 scripts/feature.py remove` |
-| 5 y 6 | `make sensor-ios`, `make sensor-android`, `make audit`, `make gate`, `python3 scripts/feature.py done ... --human-checklist-ok` (persona) |
+| 5 y 6 | `make sensor-ios`, `make sensor-android`, `make gate`, `python3 scripts/feature.py done ... --human-checklist-ok` (persona) |
 | 7 y 8 | `make scan-secrets`, `make verify` |

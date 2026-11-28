@@ -24,7 +24,7 @@ Format: `CLAVE=valor`, without spaces around the `=`; values with spaces go in q
 | `IOS_SENSOR_MODE` | `test` runs tests; `build` only compiles and registers as **degraded** | `test` | `sensor.sh` | Only if tests cannot run temporarily |
 | `IOS_CI_DESTINATION` | Destination for CI compilation, without specific simulator | `generic/platform=iOS Simulator` | `sensor.sh` | If the CI needs another destination |
 | `IOS_LINT_CMD` | Optional lint command that runs `make lint-ios`. Empty means no lint | `(empty)` | `sensor.sh`, `Makefile` | If you adopt a linter (e.g. `swift format lint --strict --recursive ios`) |
-| `IOS_SRC_DIR` | iOS code folder that `make audit` audits (contains `Domain`, `Features`...) | `ios/App/App` | `audit-architecture.py` | To match the real project structure |
+| `IOS_SRC_DIR` | Reserved path for a future iOS architecture audit; not currently consumed by CI | `ios/App/App` | (reserved; no current reader) | To match the real project structure |
 | `IOS_DOMAIN_ALLOWED_IMPORTS` | Modules that `Domain` can import, separated by spaces | `Foundation` | `audit-architecture.py` | If the domain needs another pure module, after deciding it |
 
 ### 1.3 Android
@@ -35,7 +35,7 @@ Format: `CLAVE=valor`, without spaces around the `=`; values with spaces go in q
 | `ANDROID_TEST_TASK` | Gradle task of the sensor | `:app:testDebugUnitTest` | `sensor.sh` | If your module is not `:app` or you use another variant |
 | `ANDROID_LINT_TASK` | Gradle lint task (`make lint-android`). Empty means no lint | `:app:lintDebug` | `sensor.sh` | If you change module or variant |
 | `MIN_JDK` | Minimum JDK version with which Gradle runs | `17` | `sensor.sh`, `doctor.sh`, CI | If your AGP version requires a higher JDK |
-| `ANDROID_SRC_DIR` | iOS code folder that `make audit` audits | `android/app/src` | `audit-architecture.py` | If the module structure is different |
+| `ANDROID_SRC_DIR` | Reserved path for a future Android architecture audit; not currently consumed by CI | `android/app/src` | `audit-architecture.py` | If the module structure is different |
 
 ### 1.4 Contract Line Budgets (maximum lines)
 
@@ -93,7 +93,7 @@ Runs on each push to `main` and each pull request. Minimal permissions (`content
 
 | Job (visible name) | Machine | What it does | Skip if |
 | --- | --- | --- | --- |
-| Harness integrity | Ubuntu | Prepares Python 3.12, runs `make validate-harness`, `make audit`, `make test-harness` and checks prohibited local artefacts | Never |
+| Harness integrity | Ubuntu | Prepares Python 3.12, runs `make validate-harness`, `make test-harness` and checks prohibited local artefacts | Never |
 | Secret scan and dependency review | Ubuntu | Runs `make scan-secrets` and, only in pull requests, the dependency review | Dependency review requires the dependency graph (in private repos, GitHub Advanced Security) |
 | Android sensor | Ubuntu | Detects `android/gradlew`, installs JDK 17 and Gradle and runs `make sensor-android` | No `android/gradlew` exists |
 | iOS build | macOS | Detects `IOS_PROJECT`, shows Xcode and simulator versions and runs `make build-ios` | No Xcode project exists |

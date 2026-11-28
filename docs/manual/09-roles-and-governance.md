@@ -100,7 +100,7 @@ The detail is in `docs/ai-governance.md`. Operational summary:
 | --- | --- |
 | Every feature | Evidence, dual checklist, human closure, deviation registration |
 | Every week | Review of `progress/flywheel-log.md`: what rules, scenarios or checks to add |
-| Every month | Review of the `.audit-baseline` debt and pending dependencies |
+| Every month | Review of documented architecture exceptions and pending dependencies |
 | Every trimestre and after any incident | Review of `docs/ai-governance.md`, approved tools and hook and permission rules |
 | Every release | Security door, privacy and chapter 08 |
 | Every year or major platform change | Update the `docs/stack.md` baseline with an ADR |
@@ -113,7 +113,7 @@ No universal target figures; measure your own trend:
 - Proportion of features whose gate passes the first time.
 - Sensors in red per feature and most frequent causes.
 - Flywheel entries and how many became an automatic check.
-- Evolution of `.audit-baseline` violations (should decrease).
+- Evolution of documented architecture exceptions (should decrease).
 - Defects discovered after close and after publication, and why they weren't detected before.
 - Registered parity divergences and their age.
 

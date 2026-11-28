@@ -93,7 +93,7 @@ The files in your project (code in `ios/` and `android/`, specs `features/NN-*.f
 
 | Job (visible name) | Machine | What it does | Skip if |
 | --- | --- | --- | --- |
-| Harness integrity | Ubuntu | Prepares Python 3.12, runs `make validate-harness`, `make audit`, `make test-harness` and checks prohibited local artefacts | Never |
+| Harness integrity | Ubuntu | Prepares Python 3.12, runs `make validate-harness`, `make test-harness` and checks prohibited local artefacts | Never |
 | Secret scan and dependency review | Ubuntu | Runs `make scan-secrets` and, only in pull requests, dependency review | Dependency review requires dependency graph (in private repos, GitHub Advanced Security) |
 | Android sensor | Ubuntu | Detects `android/gradlew`, installs JDK 17 and Gradle and runs `make sensor-android` | No `android/gradlew` exists |
 | iOS build | macOS | Detects `IOS_PROJECT`, shows Xcode and simulator versions and runs `make build-ios` | No Xcode project exists |

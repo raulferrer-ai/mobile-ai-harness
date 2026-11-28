@@ -30,7 +30,7 @@ All commands are executed from the repository root.
 | `make init` | `sh init.sh` | When cloning the repo and after updating the template |
 | `make validate-harness` | `python3 scripts/validate-harness.py`, then `python3 .agents/hooks/check-contract-size.py`, then `python3 scripts/scan-secrets.py` | Before each commit and in CI |
 | `make scan-secrets` | `python3 scripts/scan-secrets.py` | To check only secrets |
-| `make audit` | `python3 scripts/audit-architecture.py` | After code changes; part of the gate |
+
 | `make doctor` | `sh scripts/doctor.sh` | When preparing a new machine or environment failures |
 | `make test-harness` | `python3 -m unittest discover -s scripts/tests -v` | After touching scripts or hooks of the harness; in CI |
 | `make status` | `python3 scripts/feature.py status` | At the start and end of each session |
@@ -105,7 +105,7 @@ Usage: `sh scripts/verify-feature.sh [id-de-feature]` (or `make gate`). Optional
 
 | Step | Checks |
 | --- | --- |
-| 1/5 | Integrity of the harness (`validate-harness.py`), contract budgets (`check-contract-size.py`), secrets (`scan-secrets.py`) and architecture audit (`audit-architecture.py`) |
+| 1/5 | Integrity of the harness (`validate-harness.py`), contract budgets (`check-contract-size.py`), secrets (`scan-secrets.py`) |
 | 2/5 | That there are no prohibited local artefacts (`*.xcuserstate`, `.DS_Store`, `Thumbs.db`) |
 | 3/5 | Resolves the feature: the indicated one or the active. If there's none, ends in 0 after steps 1 and 2 |
 | 4/5 | The spec is valid (`feature.py check`) |
@@ -154,35 +154,11 @@ Usage: `python3 scripts/scan-secrets.py` (or `make scan-secrets`). Analyzes repo
 
 Omits binaries, files of more than 1 MB and the routes of `.secrets-allowlist`. A line is exempted with the `secrets:allow` marker. If something appears: **rotate the secret** (it's already compromised) and then eliminate it.
 
-### 4.7 `scripts/audit-architecture.py`
-
-Usage: `python3 scripts/audit-architecture.py [--update-baseline] [--warn-only]`. Reads `IOS_SRC_DIR`, `ANDROID_SRC_DIR` and `IOS_DOMAIN_ALLOWED_IMPORTS` from `harness.env`.
-
-| Rule | What it detects |
-| --- | --- |
-| `IOS-DOMAIN-IMPORT` | A `Domain` file imports something outside the allowed list (by default, only Foundation) |
-| `IOS-FEATURE-PERSISTENCE` | A feature uses `import SwiftData`, `@Query` or `ModelContext` |
-| `IOS-COLOR-LITERAL` | Color literal outside the design system in a feature |
-| `IOS-TASK-DETACHED` | Use of `Task.detached` without justification |
-| `IOS-UNCHECKED-SENDABLE` | Use of `@unchecked Sendable` |
-| `IOS-FORCE-TRY` | `try!` in production code |
-| `IOS-TEST-SLEEP` | `sleep` in tests |
-| `AND-DOMAIN-IMPORT` | A `domain` file imports Android or Jetpack APIs ( `androidx.annotation` is allowed) |
-| `AND-FEATURE-PERSISTENCE` | A feature imports Room or `data.local` types |
-| `AND-COLOR-LITERAL` | `Color(0x...)` outside the design system in a feature |
-| `AND-GLOBALSCOPE` | Use of `GlobalScope` |
-| `AND-TEST-SLEEP` | `Thread.sleep` in tests |
-
-- A line is exempted with `audit:allow` followed by the reason.
-- `--update-baseline` writes `.audit-baseline` with the current count per file and rule; from then on only new violations (more occurrences than registered) fail.
-- `--warn-only` shows the violations without failing.
-- Without audit sources, ends in 0.
-
-### 4.8 `.agents/hooks/check-contract-size.py`
+### 4.7 `.agents/hooks/check-contract-size.py`
 
 Checks the line budget of `AGENTS.md`, `ios/AGENTS.md`, `android/AGENTS.md`, `CLAUDE.md` and `GEMINI.md` (limits `BUDGET_*` of `harness.env`). Exits with 1 if any of them is exceeded.
 
-### 4.9 Security Hooks
+### 4.8 Security Hooks
 
 They are invoked by IA tools before each action; they receive the content of the action via standard input. They return **2** to block (the reason is shown to the agent) and **0** to allow.
 
