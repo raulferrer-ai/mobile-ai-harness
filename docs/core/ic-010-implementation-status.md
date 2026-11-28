@@ -34,3 +34,7 @@
 | Adversarial tests reject all relevant bypasses | Partial; direct record-only path covered, direct workspace writes remain possible |
 
 IC-010 must remain open until the trusted CI result provider and the full negative test set are implemented. This status document is not a security certification.
+
+## Review sequencing
+
+PR #10 is stacked on the CI-baseline work in PR #8 (`fix/ci-validation-baseline`) so its validation runs against the corrected documentation/link baseline. PR #10 does not merge PR #8 or change `main`.
