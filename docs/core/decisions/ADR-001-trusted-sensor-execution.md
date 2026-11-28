@@ -1,0 +1,81 @@
+# ADR-001 — Trusted Sensor Execution Boundary
+
+- **Status:** Accepted as the implementation direction; implementation pending
+- **Date:** 2026-11-28
+- **Scope:** IC-010 — Remove agent authority to certify sensor outcomes
+
+## Context
+
+The current local workflow runs the sensor and writes its result from the same workspace and operating-system identity:
+
+1. `scripts/sensor.sh` executes a platform command.
+2. On success or failure, it invokes `feature.py record-sensor`.
+3. `feature.py record-sensor` writes `sensor_green` and sensor metadata to the authoritative `feature_list.json`.
+
+The record-only command is independently invocable. Removing or renaming that command would reduce the obvious attack surface, but would not create a security boundary: an agent that can execute arbitrary Python or shell commands as the same user can invoke another writable helper, modify the board directly, or reproduce the write operation.
+
+A local process cannot establish that its caller is a human or trusted runner merely because it was invoked through a particular script, environment variable, command name, or adapter rule. These are conventions when the agent shares the process identity and workspace permissions.
+
+## Decision
+
+**Local sensor execution is diagnostic; only an independently controlled execution context may produce authoritative verification.**
+
+The initial authoritative execution boundary will be the repository's CI runner, subject to the following constraints:
+
+1. The agent may request verification by pushing or opening/updating a change that triggers the configured workflow.
+2. CI checks execute from a specific immutable commit SHA. The verifier records or exposes the actual workflow/job conclusion and the SHA it checked.
+3. The Gate evaluator obtains results from the trusted CI/check-run source. It does not accept a caller-supplied list of passing sensors or a local board claim.
+4. Only allowlisted workflow and job identities, expected event types, and successful conclusions can satisfy the configured profile.
+5. A result for another commit, a skipped job, a cancelled run, a neutral conclusion, a missing check, or an unavailable check is not a pass.
+6. Changes to workflow definitions, verifier scripts, Gate logic, or policy are control-plane changes and require the governance defined by IC-014. A workflow modified by the same untrusted change must not be allowed to certify that change without the required independent review/control.
+7. Local `sensor.sh` may remain as a developer feedback tool. Its output and any local status it writes must not be treated as authoritative Evidence or used to satisfy a production Gate.
+
+## Consequences
+
+### Positive
+
+- The verifier runs outside the agent's local process and workspace permissions.
+- The result has an externally assigned execution identity and an immutable commit association.
+- Agents can request verification without being able to manufacture the CI conclusion through the local CLI.
+- The design avoids pretending that shell wrappers, hidden commands, environment variables, or prompt instructions provide isolation.
+
+### Trade-offs and limitations
+
+- Uncommitted working-tree changes cannot receive authoritative CI verification until represented by a commit.
+- CI availability and platform runner availability become prerequisites for authoritative Gate passage.
+- The first implementation depends on GitHub Actions/check-run semantics; the Core must model a generic Verification Provider port rather than embed GitHub concepts in the domain model.
+- A public repository's check visibility does not by itself prove governance. Workflow permissions, branch/ruleset protection, trusted workflow definitions, and required reviews must be checked separately.
+- A CI job that merely skips because a project or toolchain is missing must remain unavailable/blocked, never green.
+- This decision does not solve direct editing of local `feature_list.json`. IC-011 must stop treating that mutable file as proof of verification; IC-014 must protect the control plane; authoritative Gate state must be derived from the trusted source.
+
+## Rejected alternatives
+
+### Hide or rename `record-sensor`
+
+Rejected as a security fix. A private-looking command or helper remains callable by a process with the same filesystem and interpreter permissions.
+
+### Require an environment variable or local shared secret
+
+Rejected as a trust boundary. If the agent can inspect or invoke the runner script in the same environment, it can generally obtain or reproduce the value. A secret embedded in the workspace is not an independent identity.
+
+### Rely only on adapter deny rules or hooks
+
+Rejected as authoritative enforcement. Adapters differ, shell patterns are bypassable, and a process with workspace access can use alternate write paths. These remain useful guardrails but cannot establish verifier authority.
+
+### Keep local sensor results authoritative
+
+Rejected. The current local threat model does not provide a separate trusted identity or protected state store.
+
+## IC-010 acceptance criteria refinement
+
+IC-010 is complete only when all of the following are demonstrated:
+
+- The record-only local CLI path cannot create authoritative sensor success.
+- Local sensor output is explicitly classified as diagnostic/non-authoritative.
+- A trusted CI execution runs the configured check and exposes its actual conclusion.
+- The result is associated with the exact commit SHA and trusted workflow/job identity.
+- A missing, skipped, failed, cancelled, stale, or mismatched result cannot be interpreted as passing.
+- Adversarial tests prove that local CLI calls and board edits cannot satisfy the authoritative sensor requirement.
+- The trust assumptions for workflow changes and repository governance are documented and independently reviewed.
+
+This ADR records the architecture decision. It does **not** claim that IC-010 has been implemented or that the current repository already enforces this boundary.
