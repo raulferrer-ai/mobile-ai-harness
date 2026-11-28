@@ -96,7 +96,7 @@ The validator (`scripts/validate-harness.py`) rechecks these invariants, so edit
 | --- | --- | --- | --- |
 | `Makefile` | `harness.env` | nothing | All scripts |
 | `scripts/sensor.sh` | `harness.env` | Platform state, via `feature.py record-sensor` | `xcodebuild`, `gradlew`, `java` |
-| `scripts/verify-feature.sh` | `harness.env`, board | Gate registration, via `feature.py gate` | `validate-harness.py`, `scan-secrets.py`, `audit-architecture.py`, `sensor.sh` |
+| `scripts/verify-feature.sh` | `harness.env`, board | Gate registration, via `feature.py gate` | `validate-harness.py`, `scan-secrets.py`, `sensor.sh` |
 | `scripts/feature.py` | `harness.env`, board, specs | `feature_list.json` | nothing |
 | `scripts/validate-harness.py` | Almost entire repo | nothing | `sh -n` |
 | `scripts/audit-architecture.py` | `harness.env`, source code, `.audit-baseline` | `.audit-baseline` (only with `--update-baseline`) | nothing |
