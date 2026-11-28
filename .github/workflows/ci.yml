@@ -44,10 +44,11 @@ jobs:
           python-version: "3.12"
       - name: Secret and forbidden-file scan
         run: make scan-secrets
-      # Dependency review needs the dependency graph (private repos: GitHub Advanced Security).
-      # Pin third-party actions to a commit SHA if your organization requires it.
-      - name: Dependency review (pull requests)
-        if: github.event_name == 'pull_request'
+      # Enable repository variable DEPENDENCY_REVIEW_ENABLED=true only after
+      # confirming that GitHub Dependency Graph is available to this repository.
+      # Until then, keep the check explicitly skipped rather than failing every PR.
+      - name: Dependency review (pull requests; opt-in)
+        if: github.event_name == 'pull_request' && vars.DEPENDENCY_REVIEW_ENABLED == 'true'
         uses: actions/dependency-review-action@v5
 
   android:
