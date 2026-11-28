@@ -100,7 +100,7 @@ Record the current execution model: which processes run as the agent's user, whi
 **Priority:** P0  
 **Type:** Security implementation
 
-Replace any agent-writable sensor status path with a trusted verification operation. The architectural decision is recorded in [ADR-001 — Trusted Sensor Execution Boundary](decisions/ADR-001-trusted-sensor-execution.md).
+Replace any agent-writable sensor status path with a trusted verification operation. The architectural decision is recorded in [ADR-001 — Trusted Sensor Execution Boundary](decisions/ADR-001-trusted-sensor-execution.md). A first hardening slice now disables local record-only certification, removes board writes from the local sensor runner, and prevents the local diagnostic orchestrator from recording a Gate.
 
 The agent may request a sensor run. It must not be able to create authoritative success by invoking a record-only command, setting a flag, editing a status file, or supplying a claimed exit code. Because the current agent and local scripts share the same workspace permissions and process identity, local wrappers, hidden commands, environment variables, and adapter deny rules cannot establish this trust boundary. Local sensor runs are therefore diagnostic only; authoritative verification must come from an independently controlled CI execution bound to an immutable commit.
 
@@ -111,7 +111,9 @@ The agent may request a sensor run. It must not be able to create authoritative 
 - The trusted operation executes the configured check or validates a trusted execution attestation.
 - The actual process exit status is captured by the trusted mechanism.
 - Missing, skipped, malformed, or inconclusive results cannot be interpreted as passing.
-- Regression tests from IC-002 reject direct certification attempts.
+- Regression tests from IC-002 reject direct certification attempts. (Implemented and covered by tests on this branch.)
+
+**Status:** Partially implemented on `fix/ic-010-sensor-authority`. Local record-only certification and local Gate recording have been disabled; trusted CI identity, immutable commit binding, and independent result consumption remain pending. IC-010 is not complete.
 
 ### IC-011 — Make Gate evaluation independently derive its inputs
 
@@ -470,7 +472,7 @@ A task is **not done** merely because:
 
 ## 12. Current execution rule
 
-IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 work proceeds on a dedicated feature branch and begins by establishing the trusted execution boundary in ADR-001; implementation remains pending until the CI result source, workflow trust assumptions, and negative tests are defined.
+IC-001 inventory and IC-002 adversarial probes are present on the integrated baseline. The CI validation cleanup is tracked separately in PR #8. IC-010 has a partial implementation on `fix/ic-010-sensor-authority`: local record-only certification is rejected, local runners are diagnostic-only, and local orchestration no longer records a Gate. Trusted CI result retrieval, immutable commit binding, and independent Gate consumption remain outstanding.
 
 Implement one P0 task at a time, rerunning the relevant regression suite after each change. Keep changes on feature branches and do not merge to the default branch without an explicit review decision.
 
