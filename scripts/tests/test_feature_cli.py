@@ -61,6 +61,11 @@ class FeatureCli(unittest.TestCase):
         self.add_and_start()
         self.assertNotEqual(self.run_cli("done", "alpha", "--human-checklist-ok").returncode, 0)
 
+    def test_sensor_runner_does_not_write_board_sensor_state(self):
+        script = (self.tmp / "scripts" / "sensor.sh").read_text(encoding="utf-8")
+        self.assertNotIn("record-sensor", script)
+        self.assertIn("not authoritative", script)
+
     def test_local_sensor_recording_cannot_certify_or_complete_feature(self):
         self.add_and_start()
         self.assertEqual(self.run_cli("record-sensor", "ios").returncode, 2)
