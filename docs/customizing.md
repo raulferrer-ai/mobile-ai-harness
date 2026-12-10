@@ -31,6 +31,7 @@ The rule: **one decision, one change set** - decide, record, update every place 
 | Apply company-wide rules on top of this template | Keep corporate rules in a separate, versioned "base" repo or template and merge it in; project-specific decisions stay in this repo's ADRs. Tool-level managed settings (where vendors offer them) enforce what must not be loosened locally |
 | Use a different CI | Keep calling `make validate-harness`, `make test-harness`, `make sensor-*`; they are the contract |
 | Share code with KMP or move to Flutter | Out of this template's thesis. Fork it, rewrite `docs/architecture.md` and the contracts, add a shared-module contract |
+| Keep a script that needs bash | List it in `BASH_SCRIPTS` in `harness.env`; it must start with `#!/usr/bin/env bash` (or `#!/bin/bash`) and pass `bash -n` |
 
 ## What not to change casually
 - The board state machine (`scripts/feature.py`) and the "human-only" close step. They exist so a green status means evidence.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `BASH_SCRIPTS` in `harness.env`: scripts that legitimately need bash can be declared explicitly. They are
+  validated as bash (shebang and `bash -n`); undeclared scripts must still be POSIX `sh`.
+
 ## 2.1.0 - 2026-11-20
 
 Enterprise-readiness pass: security and supply chain, AI governance, and a reference slice to prove the loop.

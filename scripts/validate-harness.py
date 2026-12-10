@@ -69,16 +69,24 @@ for rel in ("CLAUDE.md", "GEMINI.md"):
         ERRORS.append(f"{rel} must point to AGENTS.md")
 
 # 6. Script hygiene: shebangs, shell syntax, python compiles
+# Scripts are POSIX sh unless harness.env lists them in BASH_SCRIPTS (space-separated, repo-relative).
+BASH_SCRIPTS = set(load_env().get("BASH_SCRIPTS", "").split())
+for rel in sorted(BASH_SCRIPTS):
+    if not (ROOT / rel).is_file():
+        ERRORS.append(f"BASH_SCRIPTS lists a file that does not exist: {rel}")
 for sh_file in list((ROOT / "scripts").glob("*.sh")) + [ROOT / "init.sh"]:
     if not sh_file.is_file():
         continue
+    rel = str(sh_file.relative_to(ROOT))
+    shell = "bash" if rel in BASH_SCRIPTS else "sh"
+    shebangs = ("#!/usr/bin/env bash", "#!/bin/bash") if shell == "bash" else ("#!/usr/bin/env sh",)
     text = sh_file.read_text(encoding="utf-8")
-    if not text.startswith("#!/usr/bin/env sh"):
-        ERRORS.append(f"{sh_file.relative_to(ROOT)}: expected '#!/usr/bin/env sh' shebang")
+    if not text.startswith(shebangs):
+        ERRORS.append(f"{rel}: expected '{shebangs[0]}' shebang")
     try:
-        result = subprocess.run(["sh", "-n", str(sh_file)], capture_output=True, text=True)
+        result = subprocess.run([shell, "-n", str(sh_file)], capture_output=True, text=True)
         if result.returncode != 0:
-            ERRORS.append(f"{sh_file.relative_to(ROOT)}: shell syntax error: {result.stderr.strip()}")
+            ERRORS.append(f"{rel}: shell syntax error ({shell}): {result.stderr.strip()}")
     except FileNotFoundError:
         pass
 for py_file in list((ROOT / "scripts").rglob("*.py")) + list((ROOT / ".agents" / "hooks").glob("*.py")):
