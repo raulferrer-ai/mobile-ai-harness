@@ -38,7 +38,9 @@ decision in `docs/decisions/`. Never silently deviate; never "fix" a default by 
 2. Run the platform sensor: `make sensor-ios` or `make sensor-android`.
 3. Red: fix and repeat. Never report a platform "ready" with a red or unrun sensor.
 4. Both platforms green: run the gate `make gate`.
-5. Sensors write `sensor_green` to the board themselves; you cannot set it by hand.
+5. `sensor_green` on the board is a local diagnostic written by `sensor.sh`. It is NOT trusted
+   evidence: the board is writable from the workspace. Never set it by hand and never report a
+   feature as verified on the board alone.
 
 ## 6. Definition of Done (dual)
 A feature is `done` only when ALL hold:

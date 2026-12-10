@@ -59,7 +59,16 @@ jobs:
       - name: Detect Android project
         id: detect
         run: |
-          if [ -f android/gradlew ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No android/gradlew yet; skipping."; fi
+          . ./harness.env
+          if [ -f android/gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          elif [ "${REQUIRE_NATIVE_SENSORS:-false}" = "true" ]; then
+            echo "::error::Android sensor UNAVAILABLE: android/gradlew not found"
+            exit 1
+          else
+            echo "::warning::Android sensor NOT VERIFIED (template mode)"
+            echo "### Android: NOT VERIFIED" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-java@v6
         if: steps.detect.outputs.present == 'true'
         with:
@@ -80,7 +89,15 @@ jobs:
         id: detect
         run: |
           . ./harness.env
-          if [ -d "$IOS_PROJECT" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No $IOS_PROJECT yet; skipping."; fi
+          if [ -d "$IOS_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          elif [ "${REQUIRE_NATIVE_SENSORS:-false}" = "true" ]; then
+            echo "::error::iOS sensor UNAVAILABLE: $IOS_PROJECT not found"
+            exit 1
+          else
+            echo "::warning::iOS sensor NOT VERIFIED (template mode)"
+            echo "### iOS: NOT VERIFIED" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Show Xcode version and simulators
         if: steps.detect.outputs.present == 'true'
         run: |
