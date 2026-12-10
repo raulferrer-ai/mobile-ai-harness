@@ -17,7 +17,9 @@ Independent review: does the implementation demonstrably satisfy the spec and th
 2. Check layer boundaries, error/empty/loading states, permission-denied paths and large files.
 3. Check design-system use and accessibility basics (`mobile-accessibility-localization`).
 4. Check security/privacy basics (`mobile-security-privacy`).
-5. Run `make validate-harness` and `make gate`; read the output, do not assume.
+5. Do not review your own work in the session that wrote it.  Delegate the review to a read-only reviewer:
+   in Claude Code the subagent `harness-reviewer`; in other tools a fresh session without edit permissions.
+   Test and build results come from CI, not from the reviewer. Read them, do not assume.
 6. Prepare the evidence for the human checklist (`docs/dual-checklist.md`): list gaps, parity differences, risks.
 
 ## Gotchas
