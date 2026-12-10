@@ -19,8 +19,8 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
 
         with:
           python-version: "3.12"
@@ -38,8 +38,8 @@ jobs:
     name: Secret scan and dependency review
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Secret and forbidden-file scan
@@ -49,13 +49,13 @@ jobs:
       # Until then, keep the check explicitly skipped rather than failing every PR.
       - name: Dependency review (pull requests; opt-in)
         if: github.event_name == 'pull_request' && vars.DEPENDENCY_REVIEW_ENABLED == 'true'
-        uses: actions/dependency-review-action@v5
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 
   android:
     name: Android sensor
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Detect Android project
         id: detect
         run: |
@@ -69,12 +69,12 @@ jobs:
             echo "::warning::Android sensor NOT VERIFIED (template mode)"
             echo "### Android: NOT VERIFIED" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: steps.detect.outputs.present == 'true'
         with:
           distribution: temurin
           java-version: "17" # keep in sync with MIN_JDK in harness.env
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         if: steps.detect.outputs.present == 'true'
       - name: Android unit tests
         if: steps.detect.outputs.present == 'true'
@@ -84,7 +84,7 @@ jobs:
     name: iOS build
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Detect iOS project
         id: detect
         run: |
