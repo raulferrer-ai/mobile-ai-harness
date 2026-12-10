@@ -2,28 +2,28 @@
 # required. Replace the placeholders with your real teams. The last matching pattern wins.
 
 # Default owner
-*                         @your-org/mobile-leads
+*                         @raulferrer-ai
 
 # Platform code
-/ios/                     @your-org/ios-team
-/android/                 @your-org/android-team
+/ios/                     @raulferrer-ai
+/android/                 @raulferrer-ai
 
 # The harness is the control system: changes to it need an explicit decision
-/AGENTS.md                @your-org/mobile-leads @your-org/ai-governance
-/ios/AGENTS.md            @your-org/mobile-leads @your-org/ai-governance
-/android/AGENTS.md        @your-org/mobile-leads @your-org/ai-governance
-/harness.env              @your-org/mobile-leads
-/scripts/                 @your-org/mobile-leads
-/.agents/                 @your-org/mobile-leads @your-org/ai-governance
-/.claude/                 @your-org/ai-governance
-/.codex/                  @your-org/ai-governance
-/.cursor/                 @your-org/ai-governance
-/.opencode/               @your-org/ai-governance
-/.github/                 @your-org/mobile-leads @your-org/security
-/docs/decisions/          @your-org/mobile-leads
+/AGENTS.md                @raulferrer-ai
+/ios/AGENTS.md            @raulferrer-ai
+/android/AGENTS.md        @raulferrer-ai
+/harness.env              @raulferrer-ai
+/scripts/                 @raulferrer-ai
+/.agents/                 @raulferrer-ai
+/.claude/                 @raulferrer-ai
+/.codex/                  @raulferrer-ai
+/.cursor/                 @raulferrer-ai
+/.opencode/               @raulferrer-ai
+/.github/                 @raulferrer-ai
+/docs/decisions/          @raulferrer-ai
 
 # Security and compliance documents
-/SECURITY.md              @your-org/security
-/docs/security.md         @your-org/security
-/docs/privacy-compliance.md @your-org/security @your-org/privacy
-/docs/ai-governance.md    @your-org/ai-governance @your-org/security
+/SECURITY.md              @raulferrer-ai
+/docs/security.md         @raulferrer-ai
+/docs/privacy-compliance.md @raulferrer-ai
+/docs/ai-governance.md    @raulferrer-ai
